@@ -1835,9 +1835,7 @@
       sh.set(r,0,'Spolu – '+g.dept.name,XS.totalName); for(let d=0; d<ld; d++) sh.set(r,dC+d,'',XS.total);
       ABS.forEach((a,i)=>sh.set(r,tC+i,s[a.code],XS.total)); sh.set(r,last,total(s),XS.total); r++;
     });
-    const s=sumObj(allRows);
-    sh.set(r,0,'Spolu – Odbor finančný',XS.totalName); for(let d=0; d<ld; d++) sh.set(r,dC+d,'',XS.total);
-    ABS.forEach((a,i)=>sh.set(r,tC+i,s[a.code],XS.total)); sh.set(r,last,total(s),XS.total); r+=2;
+    r+=1;
     // legenda
     sh.set(r++,0,'Legenda',XS.dept);
     ABS.forEach(a=>{ sh.set(r,0,a.full,XS.name); sh.set(r,1,a.code,XS.abs[a.code]); r++; });
@@ -1873,8 +1871,7 @@
       ABS.forEach((a,i)=>sh.set(r,tC+i,s[a.code],XS.total)); sh.set(r,last,total(s),XS.total); r++;
     });
     const S=sumObj(all);
-    sh.set(r,0,'Spolu – Odbor finančný',XS.totalName); sh.set(r,1,'',XS.total);
-    ABS.forEach((a,i)=>sh.set(r,tC+i,S[a.code],XS.total)); sh.set(r,last,total(S),XS.total); r+=2;
+    r+=1;
     // 2) podľa mesiacov
     sh.set(r++,0,'Podľa mesiacov',XS.dept);
     sh.set(r,0,'Mesiac',XS.head); sh.set(r,1,'',XS.head); ABS.forEach((a,i)=>sh.set(r,tC+i,a.code,XS.abs[a.code])); sh.set(r,last,'Spolu',XS.head); r++;
