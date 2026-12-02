@@ -1,0 +1,42 @@
+DOVOLENKOVÝ KALENDÁR – ÚSEK EKONOMIKY: ZVEREJNENIE NA NETLIFY
+==============================================================
+
+Obsah priečinka
+  index.html                        kalendár
+  zalohy.html                       prehľad, stiahnutie a obnova záloh
+  netlify.toml, package.json        nastavenie Netlify
+  netlify/functions/urad-prace.mjs  serverová funkcia (zdieľané úložisko + zálohy)
+
+Ako to funguje
+  - Údaje (mená aj dovolenky) sú uložené na serveri v Netlify Blobs (úložisko "urad-prace-dovolenky").
+    Všetci návštevníci vidia rovnaké údaje, stránka sa obnovuje každých 15 s.
+  - Každá zmena sa posiela ako samostatná operácia a server ju zlúči so stavom,
+    takže súčasné úpravy viacerých ľudí sa neprepíšu.
+  - Zálohy: po každej zmene (drží sa posledných 300) + denná záloha (natrvalo).
+    Správa záloh: https://<vasa-stranka>/zalohy.html
+  - Ak server nie je dostupný (napr. súbor otvorený z disku), kalendár beží v lokálnom režime.
+
+Nasadenie (stačí raz)
+  POZOR: Netlify "Drop" (pretiahnutie priečinka myšou) NEspúšťa funkcie – úložisko by nefungovalo.
+  Použite jednu z možností:
+  A) Git: nahrajte priečinok do GitHub repozitára → Netlify → Add new site → Import from Git.
+  B) Netlify CLI: v priečinku spustite
+       npm install
+       npx netlify-cli deploy --prod
+
+Odporúčané: kľúč na obnovu záloh
+  Netlify → Site configuration → Environment variables → pridajte RESTORE_KEY = <tajné heslo>.
+  Bez neho môže obnovu zo zálohy spustiť ktokoľvek, kto pozná adresu zalohy.html.
+
+Kontrola funkcie
+  https://<vasa-stranka>/.netlify/functions/urad-prace?health=1  → {"ok":true,...}
+
+Poznámka: stránka nemá prihlasovanie – upravovať môže každý, kto pozná adresu.
+
+Heslo správcu (pridanie / vymazanie zamestnanca)
+  Predvolené heslo: Epikuros
+  Overuje ho server, takže bez hesla sa zamestnanec nedá pridať ani vymazať ani obídením stránky.
+  Úprava mena, oddelenia, pohlavia a farby heslo nevyžaduje.
+  Vymazaním zamestnanca sa jeho minulé dovolenky NEZMAŽÚ (ostanú v údajoch a zálohách).
+  Zmena hesla: v Netlify nastavte premennú ADMIN_KEY = <nové heslo>
+  (a v index.html treba prepísať ADMIN_HASH na SHA-256 odtlačok nového hesla – stačí požiadať Clauda).

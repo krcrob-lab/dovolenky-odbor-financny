@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zálohy · Odbor finančný</title>
+<style>
+ body{font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1d2b33;background:#f4f6f8}
+ h1{font-size:22px} .card{background:#fff;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+ li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eef1f3}
+ ul{list-style:none;padding:0;margin:0;max-height:360px;overflow:auto} button{font:inherit;padding:4px 10px;border-radius:8px;border:1px solid #c9d3da;background:#fff;cursor:pointer}
+ button.r{border-color:#b3261e;color:#b3261e} input{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #c9d3da}
+ #msg{font-weight:600}
+</style></head><body>
+<h1>Zálohy – Dovolenkový kalendár, Odbor finančný</h1>
+<p><a href="./">← späť na kalendár</a></p>
+<div class="card">Kľúč na obnovu (ak je nastavený v Netlify): <input id="key" type="password" placeholder="RESTORE_KEY"> <span id="msg"></span></div>
+<div class="card"><b>Denné zálohy</b> (posledný stav každého dňa)<ul id="daily"></ul></div>
+<div class="card"><b>Zálohy po každej zmene</b> (posledných 300)<ul id="backups"></ul></div>
+<script>
+const API='/.netlify/functions/urad-prace';
+const msg=t=>document.getElementById('msg').textContent=t;
+function fmt(k){ const t=k.split('/')[1]; return k.startsWith('daily/')?t:new Date(t).toLocaleString('sk-SK'); }
+async function dl(k){ const d=await (await fetch(API+'?backup='+encodeURIComponent(k))).json();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));
+  a.download='zaloha-'+k.replace(/[\/:]/g,'-')+'.json'; a.click(); }
+async function restore(k){ if(!confirm('Obnoviť stav zo zálohy '+fmt(k)+'?\nAktuálny stav sa pred tým tiež uloží ako záloha.')) return;
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({restore:k,key:document.getElementById('key').value})});
+  const j=await r.json().catch(()=>({})); msg(r.ok?'Obnovené ✓':'Chyba: '+(j.error||r.status)); if(r.ok) load(); }
+function fill(id,keys){ const ul=document.getElementById(id); ul.innerHTML='';
+  if(!keys.length){ ul.innerHTML='<li>Zatiaľ žiadne zálohy.</li>'; return; }
+  keys.forEach(k=>{ const li=document.createElement('li'); li.innerHTML='<span>'+fmt(k)+'</span><span><button>Stiahnuť</button> <button class="r">Obnoviť</button></span>';
+    const b=li.querySelectorAll('button'); b[0].onclick=()=>dl(k); b[1].onclick=()=>restore(k); ul.appendChild(li); }); }
+async function load(){
+  let r;
+  try{ r=await fetch(API+'?list=1',{cache:'no-store'}); }
+  catch(e){ msg('Server nie je dostupný (bez pripojenia).'); return; }
+  if(r.status===404){ msg('Serverová funkcia nie je nasadená (HTTP 404) – pozri NAVOD.txt, časť Nasadenie.'); return; }
+  let j; try{ j=await r.json(); }catch(e){ msg('Neočakávaná odpoveď servera (HTTP '+r.status+').'); return; }
+  if(!r.ok || j.error){ msg('Chyba servera: '+(j.error||r.status)+(j.detail?' – '+j.detail:'')); return; }
+  fill('daily',j.daily||[]); fill('backups',j.backups||[]);
+}
+load();
+</script></body></html>

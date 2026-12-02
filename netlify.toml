@@ -1,0 +1,7 @@
+# Netlify: statická stránka + serverless funkcia so zdieľaným úložiskom (Netlify Blobs)
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
