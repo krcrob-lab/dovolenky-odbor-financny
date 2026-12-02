@@ -1151,8 +1151,8 @@
     <div class="card">
       <h3 id="mTitle">Nov&yacute; zamestnanec</h3>
       <div class="msub">Vypl&#328; meno, oddelenie, pohlavie a farbu.</div>
-      <div class="field"><label>Meno a priezvisko</label><input id="mName" type="text" placeholder="napr. Eva Hor&aacute;kov&aacute;" maxlength="40"></div>
-      <div class="field"><label>Oddelenie</label><div class="gender dept" id="mDept"></div></div>
+      <div class="field"><label>Meno a priezvisko</label><input id="mName" type="text" placeholder="napr. Ing. Eva Hor&aacute;kov&aacute;" maxlength="50"></div>
+      <div class="field" id="mDeptField"><label>Oddelenie</label><div class="gender dept" id="mDept"></div></div>
       <div class="field"><label>Ikonka podľa pohlavia</label><div class="gender" id="mGender">
         <button type="button" class="gopt" data-g="f">Žena</button>
         <button type="button" class="gopt" data-g="m">Muž</button>
@@ -1215,7 +1215,6 @@
   ];
   const DEPTS = [
     {id:'uv',  name:'Oddelenie účtovníctva a výkazníctva'},
-    {id:'roz', name:'Oddelenie rozpočtu a financovania'},
   ];
   // Typy neprítomnosti: kód v bunke, text pri podržaní myši, farba (rgb, aby ju nemenili sezónne motívy)
   const ABS = [
@@ -1230,43 +1229,40 @@
   ];
   const ABS_BY = {}; ABS.forEach(a=>ABS_BY[a.code]=a);
   function absOf(v){ if(!v) return null; if(v===true) return ABS_BY.D; return ABS_BY[v]||ABS_BY.D; }  // staré záznamy (true) = Dovolenka
+  const ROSTER_V = 3;   // zvýš pri zmene predvoleného zoznamu – server ho raz prevezme
   const defaultPeople = [
-    {id:'p1', dept:'uv', name:'Osoba 1', role:'', g:'m', c:['#3FC2B8','#0C6B6B']},
-    {id:'p2', dept:'uv', name:'Osoba 2', role:'', g:'m', c:['#F6C453','#FF9A6C']},
-    {id:'p3', dept:'uv', name:'Osoba 3', role:'', g:'m', c:['#7CA690','#1E5A48']},
-    {id:'p4', dept:'uv', name:'Osoba 4', role:'', g:'m', c:['#5AA9E6','#2E6E9E']},
-    {id:'p5', dept:'uv', name:'Osoba 5', role:'', g:'m', c:['#FF9A6C','#E2655B']},
-    {id:'p6', dept:'uv', name:'Osoba 6', role:'', g:'m', c:['#1E5A48','#0C6B6B']},
-    {id:'p7', dept:'uv', name:'Osoba 7', role:'', g:'m', c:['#C18AE0','#7B5BC4']},
-    {id:'p8', dept:'uv', name:'Osoba 8', role:'', g:'m', c:['#46C6BE','#159C9C']},
-    {id:'p9', dept:'uv', name:'Osoba 9', role:'', g:'m', c:['#F4A259','#E07A3E']},
-    {id:'p10', dept:'uv', name:'Osoba 10', role:'', g:'m', c:['#8FB996','#4F8A6B']},
-    {id:'p11', dept:'uv', name:'Osoba 11', role:'', g:'m', c:['#3FC2B8','#0C6B6B']},
-    {id:'p12', dept:'uv', name:'Osoba 12', role:'', g:'m', c:['#F6C453','#FF9A6C']},
-    {id:'p13', dept:'uv', name:'Osoba 13', role:'', g:'m', c:['#7CA690','#1E5A48']},
-    {id:'p14', dept:'uv', name:'Osoba 14', role:'', g:'m', c:['#5AA9E6','#2E6E9E']},
-    {id:'p15', dept:'uv', name:'Osoba 15', role:'', g:'m', c:['#FF9A6C','#E2655B']},
-    {id:'r1', dept:'roz', name:'Osoba 1', role:'', g:'m', c:['#1E5A48','#0C6B6B']},
-    {id:'r2', dept:'roz', name:'Osoba 2', role:'', g:'m', c:['#C18AE0','#7B5BC4']},
-    {id:'r3', dept:'roz', name:'Osoba 3', role:'', g:'m', c:['#46C6BE','#159C9C']},
-    {id:'r4', dept:'roz', name:'Osoba 4', role:'', g:'m', c:['#F4A259','#E07A3E']},
-    {id:'r5', dept:'roz', name:'Osoba 5', role:'', g:'m', c:['#8FB996','#4F8A6B']},
-    {id:'r6', dept:'roz', name:'Osoba 6', role:'', g:'m', c:['#3FC2B8','#0C6B6B']},
-    {id:'r7', dept:'roz', name:'Osoba 7', role:'', g:'m', c:['#F6C453','#FF9A6C']},
-    {id:'r8', dept:'roz', name:'Osoba 8', role:'', g:'m', c:['#7CA690','#1E5A48']},
-    {id:'r9', dept:'roz', name:'Osoba 9', role:'', g:'m', c:['#5AA9E6','#2E6E9E']},
-    {id:'r10', dept:'roz', name:'Osoba 10', role:'', g:'m', c:['#FF9A6C','#E2655B']},
+    {id:'p1', dept:'uv', name:'Mgr. Zuzana Pridalová', role:'', g:'f', c:['#3FC2B8','#0C6B6B']},
+    {id:'p2', dept:'uv', name:'Ing. Katarína Mihálová', role:'', g:'f', c:['#F6C453','#FF9A6C']},
+    {id:'p3', dept:'uv', name:'Ing. Mária Šebová', role:'', g:'f', c:['#7CA690','#1E5A48']},
+    {id:'p4', dept:'uv', name:'Karmen Krenová', role:'', g:'f', c:['#5AA9E6','#2E6E9E']},
+    {id:'p5', dept:'uv', name:'Mária Valovičová', role:'', g:'f', c:['#FF9A6C','#E2655B']},
+    {id:'p6', dept:'uv', name:'Ing. Katarína Grančičová', role:'', g:'f', c:['#1E5A48','#0C6B6B']},
+    {id:'p7', dept:'uv', name:'Ing. Ľudmila Tóthová', role:'', g:'f', c:['#C18AE0','#7B5BC4']},
+    {id:'p8', dept:'uv', name:'Mgr. Ivana Miháliková', role:'', g:'f', c:['#46C6BE','#159C9C']},
+    {id:'p9', dept:'uv', name:'Lenka Neznáma', role:'', g:'f', c:['#F4A259','#E07A3E']},
+    {id:'p10', dept:'uv', name:'Mgr. Karin Kováčová', role:'', g:'f', c:['#8FB996','#4F8A6B']},
+    {id:'p11', dept:'uv', name:'Zuzana Wildová', role:'', g:'f', c:['#3FC2B8','#0C6B6B']},
+    {id:'p12', dept:'uv', name:'Ing. Katarína Tarčáková', role:'', g:'f', c:['#F6C453','#FF9A6C']},
+    {id:'p13', dept:'uv', name:'Bc. Michaela Šebeková', role:'', g:'f', c:['#7CA690','#1E5A48']},
+    {id:'p14', dept:'uv', name:'Ing. Michaela Vaceková', role:'', g:'f', c:['#5AA9E6','#2E6E9E']},
+    {id:'p15', dept:'uv', name:'Ing. Janka Vidová', role:'', g:'f', c:['#FF9A6C','#E2655B']},
+    {id:'p16', dept:'uv', name:'Ing. Petra Horváthová', role:'', g:'f', c:['#1E5A48','#0C6B6B']},
+    {id:'p17', dept:'uv', name:'Ing. Eva Gyarmathyová', role:'', g:'f', c:['#C18AE0','#7B5BC4']},
   ];
   function loadPeople(){
-    try{ const r=window.localStorage.getItem('uradprace_people_v2'); if(r) return toBase(JSON.parse(r)); }catch(e){}
+    try{ const r=window.localStorage.getItem('uradprace_people_v3'); if(r) return toBase(JSON.parse(r)); }catch(e){}
     return defaultPeople.map(p=>({id:p.id,dept:p.dept,name:p.name,role:p.role,g:p.g,c:p.c.slice()}));
   }
-  function savePeople(){ try{ window.localStorage.setItem('uradprace_people_v2', JSON.stringify(people)); }catch(e){} }
+  function savePeople(){ try{ window.localStorage.setItem('uradprace_people_v3', JSON.stringify(people)); }catch(e){} }
   let people = loadPeople();
   // Zamestnanci, ktorí odišli – po tomto dátume sa už nezobrazujú
   const LEAVERS = {};
   function untilOf(p){ return p.until || LEAVERS[p.id] || null; }
-  function visiblePeople(){ const first=ymd(weeks[cur][0]); return people.filter(p=>{ const u=untilOf(p); return !u || first<=u; }); }
+  // Zoradenie podľa priezviska (tituly s bodkou sa ignorujú; meno je v tvare „titul meno priezvisko“)
+  function nameParts(n){ const w=String(n||'').trim().split(/\s+/).filter(x=>x && !/\.$/.test(x) && !/^(PhD|CSc|MBA|DiS)\.?,?$/i.test(x)); return {sur:w[w.length-1]||'', first:w.slice(0,-1).join(' ')}; }
+  function bySurname(a,b){ const x=nameParts(a.name), y=nameParts(b.name); return x.sur.localeCompare(y.sur,'sk',{sensitivity:'base'}) || x.first.localeCompare(y.first,'sk',{sensitivity:'base'}); }
+  function sortedPeople(list){ return list.slice().sort(bySurname); }
+  function visiblePeople(){ const first=ymd(weeks[cur][0]); return sortedPeople(people.filter(p=>{ const u=untilOf(p); return !u || first<=u; })); }
 
   // ---- 15-dňové okná v júni 2026 ----
   const dow = ['Ne','Po','Ut','St','Št','Pi','So'];
@@ -1423,7 +1419,7 @@
       sec.innerHTML='<button class="sechead" data-sec="'+dp.id+'" aria-expanded="'+open+'">'+
         '<span class="chev">▸</span><span class="secname">'+dp.name+'</span>'+'</button>'+
         '<button class="secadd" data-secadd="'+dp.id+'" title="Pridať do oddelenia">+</button>';
-      host.appendChild(sec);
+      if(DEPTS.length>1) host.appendChild(sec);   // pri jedinom oddelení sa hlavička nezobrazuje
       if(!open) return;
       members.forEach(p=>{ renderPerson(p, idx++); });
     });
@@ -1459,7 +1455,7 @@
   }
   function deptOf(p){ return DEPTS.some(d=>d.id===p.dept) ? p.dept : DEPTS[0].id; }
   // pri otvorení stránky sú všetky oddelenia vždy zbalené
-  const collapsed={}; DEPTS.forEach(d=>collapsed[d.id]=true);
+  const collapsed={};   // všetky oddelenia rozbalené
   function saveCollapsed(){}
 
   function renderStats(){
@@ -1523,7 +1519,7 @@
   // ---- Správa zamestnancov ----
   const modal=$('#modal');
   let editingId=null, pickColor=0, pickGender='m', genderTouched=false, pickDept='uv';
-  function updateDeptUI(){ const h=$('#mDept'); h.innerHTML=DEPTS.map(d=>'<button type="button" class="gopt'+(d.id===pickDept?' sel':'')+'" data-d="'+d.id+'">'+d.name+'</button>').join(''); }
+  function updateDeptUI(){ const f=$('#mDeptField'); if(f) f.style.display=DEPTS.length>1?'':'none'; const h=$('#mDept'); h.innerHTML=DEPTS.map(d=>'<button type="button" class="gopt'+(d.id===pickDept?' sel':'')+'" data-d="'+d.id+'">'+d.name+'</button>').join(''); }
   function getPerson(id){return people.find(p=>p.id===id);}
   function updateGenderUI(){ document.querySelectorAll('#mGender .gopt').forEach(b=>b.classList.toggle('sel', b.dataset.g===pickGender)); }
   function updateCount(){const c=$('#teamCount'); if(c) c.textContent='('+people.length+')';}
@@ -1620,6 +1616,7 @@
     ops.forEach(op=>{
       if(op.t==='cell'){ if(op.v) state[op.k]=true; else delete state[op.k]; }
       else if(op.t==='seed' && Array.isArray(op.people)){ if(!people.length) people=JSON.parse(JSON.stringify(op.people)); }
+      else if(op.t==='roster' && Array.isArray(op.people)){ people=JSON.parse(JSON.stringify(op.people)); }
       else if(op.t==='upsert' && op.person){ const i=people.findIndex(p=>p.id===op.person.id); const c=JSON.parse(JSON.stringify(op.person)); if(i>=0) people[i]=c; else people.push(c); }
       else if(op.t==='remove'){ people=people.filter(p=>p.id!==op.id); }
     });
@@ -1629,7 +1626,7 @@
     people = (Array.isArray(d.people) && d.people.length) ? toBase(d.people) : people;
     state  = (d.state && typeof d.state==='object') ? d.state : {};
     applyOpsLocal(pending);             // neodoslané lokálne zmeny ostávajú navrchu
-    try{ window.localStorage.setItem('uradprace_people_v2', JSON.stringify(people));
+    try{ window.localStorage.setItem('uradprace_people_v3', JSON.stringify(people));
          window.localStorage.setItem('uradprace_state_v2', JSON.stringify(state)); }catch(e){}
   }
   const statusEl=document.createElement('div');
@@ -1660,7 +1657,9 @@
       if(!r.ok) throw new Error('HTTP '+r.status);
       const d=await r.json();
       cloudOK=true;
-      if((!d.people || !d.people.length) && !pending.length){ queueOp({t:'seed', people:people}); }  // prvé spustenie – nahrať predvolený zoznam
+      if(((d.rosterV||0) < ROSTER_V) && !pending.some(o=>o.t==='roster')){   // nová verzia zoznamu zamestnancov
+        queueOp({t:'roster', v:ROSTER_V, people:defaultPeople.map(p=>({id:p.id,dept:p.dept,name:p.name,role:p.role,g:p.g,c:p.c.slice()}))});
+      }
       applyRemote(d); renderAll();
       if(pending.length) flush(); else setStatus('Synchronizované','ok');
     }catch(e){
@@ -1800,7 +1799,7 @@
     for(let d=1; d<=ld; d++){ const a=absOf(state[key(pid, ymd(new Date(y,m,d)))]); if(a) c[a.code]++; }
     return c;
   }
-  function groupedPeople(){ return DEPTS.map(dp=>({dept:dp, members:people.filter(p=>deptOf(p)===dp.id)})).filter(g=>g.members.length); }
+  function groupedPeople(){ return DEPTS.map(dp=>({dept:dp, members:sortedPeople(people.filter(p=>deptOf(p)===dp.id))})).filter(g=>g.members.length); }
   const sumObj=(arr)=>{ const o={}; ABS.forEach(a=>o[a.code]=arr.reduce((s,x)=>s+(x[a.code]||0),0)); return o; };
   const total=o=>ABS.reduce((s,a)=>s+(o[a.code]||0),0);
 

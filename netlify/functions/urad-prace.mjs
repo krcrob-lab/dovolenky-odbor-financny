@@ -56,6 +56,9 @@ function applyOps(data, ops) {
     } else if (op.t === 'seed' && Array.isArray(op.people)) {
       // prvé naplnenie – len ak je zoznam na serveri prázdny
       if (!data.people.length) data.people = op.people.slice(0, 500).map(cleanPerson).filter(p => p.id);
+    } else if (op.t === 'roster' && Array.isArray(op.people) && typeof op.v === 'number') {
+      // jednorazové prevzatie novej verzie predvoleného zoznamu zamestnancov
+      if ((data.rosterV || 0) < op.v) { data.people = op.people.slice(0, 500).map(cleanPerson).filter(p => p.id); data.rosterV = op.v; }
     } else if (op.t === 'upsert' && op.person && op.person.id) {
       const p = cleanPerson(op.person);
       const i = data.people.findIndex(x => x.id === p.id);
@@ -127,14 +130,14 @@ export default async (req) => {
         if (!/^(backup|daily)\//.test(body.restore)) return new Response('Neplatný kľúč', { status: 400 });
         const b = await store.get(body.restore, { type: 'json' });
         if (!b) return Response.json({ error: 'Záloha neexistuje' }, { status: 404 });
-        const data = { people: b.people || [], state: b.state || {} };
+        const data = { people: b.people || [], state: b.state || {}, rosterV: b.rosterV || 0 };
         await writeWithBackup(store, data);
         return Response.json({ ok: true, data });
       }
 
       const ops = Array.isArray(body && body.ops) ? body.ops.slice(0, 2000) : [];
       const cur = (await store.get('data', { type: 'json' })) || { people: [], state: {} };
-      const data = { people: cur.people || [], state: cur.state || {} };
+      const data = { people: cur.people || [], state: cur.state || {}, rosterV: cur.rosterV || 0 };
       const rejected = applyOps(data, ops);
       await writeWithBackup(store, data);
       return Response.json({ ok: true, rejected, data });
