@@ -9,7 +9,7 @@ Obsah priečinka
 
 Ako to funguje
   - Údaje (mená aj dovolenky) sú uložené na serveri v Netlify Blobs (úložisko "urad-prace-dovolenky").
-    Všetci návštevníci vidia rovnaké údaje, stránka sa obnovuje každých 15 s.
+    Všetci návštevníci vidia rovnaké údaje, stránka sa obnovuje každých 30 minút a pri návrate na kartu.
   - Každá zmena sa posiela ako samostatná operácia a server ju zlúči so stavom,
     takže súčasné úpravy viacerých ľudí sa neprepíšu.
   - Zálohy: po každej zmene (drží sa posledných 300) + denná záloha (natrvalo).

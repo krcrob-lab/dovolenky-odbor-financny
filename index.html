@@ -1669,7 +1669,7 @@
   }
   const API='/.netlify/functions/urad-prace';
   pull();
-  setInterval(()=>{ if(!document.hidden) pull(); }, 15000);
+  setInterval(()=>{ if(!document.hidden) pull(); }, 30*60*1000);   // synchronizácia každých 30 minút
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pull(); });
 
   // =====================================================================
